@@ -165,6 +165,9 @@ robstride = ["lerobot[can-dep]"]
 
 # Robots
 openarms = ["lerobot[damiao]"]
+# Universal Robots UR5e (RTDE). ur-rtde ships manylinux/macOS/Windows wheels,
+# so no system Boost/C++ toolchain is needed for a normal pip install.
+ur5e = ["ur-rtde>=1.6.0,<2.0.0"]
 gamepad = ["lerobot[pygame-dep]", "hidapi>=0.14.0,<0.15.0"]
 hopejr = ["lerobot[feetech]", "lerobot[pygame-dep]"]
 lekiwi = ["lerobot[feetech]", "lerobot[pyzmq-dep]"]
@@ -291,6 +294,7 @@ all = [
     "lerobot[hopejr]",
     "lerobot[lekiwi]",
     "lerobot[openarms]",
+    "lerobot[ur5e]",
     "lerobot[reachy2]",
     "lerobot[rebot]",
     "lerobot[kinematics]",

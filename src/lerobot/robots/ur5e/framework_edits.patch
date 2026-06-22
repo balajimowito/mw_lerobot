@@ -1,0 +1,97 @@
+diff --git a/pyproject.toml b/pyproject.toml
+index 0dc86d7..dd90a9c 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -165,6 +165,9 @@ robstride = ["lerobot[can-dep]"]
+ 
+ # Robots
+ openarms = ["lerobot[damiao]"]
++# Universal Robots UR5e (RTDE). ur-rtde ships manylinux/macOS/Windows wheels,
++# so no system Boost/C++ toolchain is needed for a normal pip install.
++ur5e = ["ur-rtde>=1.6.0,<2.0.0"]
+ gamepad = ["lerobot[pygame-dep]", "hidapi>=0.14.0,<0.15.0"]
+ hopejr = ["lerobot[feetech]", "lerobot[pygame-dep]"]
+ lekiwi = ["lerobot[feetech]", "lerobot[pyzmq-dep]"]
+@@ -291,6 +294,7 @@ all = [
+     "lerobot[hopejr]",
+     "lerobot[lekiwi]",
+     "lerobot[openarms]",
++    "lerobot[ur5e]",
+     "lerobot[reachy2]",
+     "lerobot[rebot]",
+     "lerobot[kinematics]",
+diff --git a/src/lerobot/robots/utils.py b/src/lerobot/robots/utils.py
+index f897a56..876763b 100644
+--- a/src/lerobot/robots/utils.py
++++ b/src/lerobot/robots/utils.py
+@@ -76,6 +76,10 @@ def make_robot_from_config(config: RobotConfig) -> Robot:
+         from .bi_rebot_b601_follower import BiRebotB601Follower
+ 
+         return BiRebotB601Follower(config)
++    elif config.type == "ur5e":
++        from .ur5e import UR5e
++
++        return UR5e(config)
+     elif config.type == "mock_robot":
+         from tests.mocks.mock_robot import MockRobot
+ 
+diff --git a/src/lerobot/scripts/lerobot_calibrate.py b/src/lerobot/scripts/lerobot_calibrate.py
+index 0a9cbee..ea51f9e 100644
+--- a/src/lerobot/scripts/lerobot_calibrate.py
++++ b/src/lerobot/scripts/lerobot_calibrate.py
+@@ -49,6 +49,7 @@ from lerobot.robots import (  # noqa: F401
+     openarm_follower,
+     rebot_b601_follower,
+     so_follower,
++    ur5e,
+ )
+ from lerobot.teleoperators import (  # noqa: F401
+     Teleoperator,
+diff --git a/src/lerobot/scripts/lerobot_find_joint_limits.py b/src/lerobot/scripts/lerobot_find_joint_limits.py
+index b269eee..2822477 100644
+--- a/src/lerobot/scripts/lerobot_find_joint_limits.py
++++ b/src/lerobot/scripts/lerobot_find_joint_limits.py
+@@ -53,6 +53,7 @@ from lerobot.robots import (  # noqa: F401
+     openarm_follower,
+     rebot_b601_follower,
+     so_follower,
++    ur5e,
+ )
+ from lerobot.teleoperators import (  # noqa: F401
+     TeleoperatorConfig,
+diff --git a/src/lerobot/scripts/lerobot_record.py b/src/lerobot/scripts/lerobot_record.py
+index 0deb54b..4595655 100644
+--- a/src/lerobot/scripts/lerobot_record.py
++++ b/src/lerobot/scripts/lerobot_record.py
+@@ -131,6 +131,7 @@ from lerobot.robots import (  # noqa: F401
+     reachy2,
+     rebot_b601_follower,
+     so_follower,
++    ur5e,
+     unitree_g1 as unitree_g1_robot,
+ )
+ from lerobot.teleoperators import (  # noqa: F401
+diff --git a/src/lerobot/scripts/lerobot_replay.py b/src/lerobot/scripts/lerobot_replay.py
+index 1851f7c..c058204 100644
+--- a/src/lerobot/scripts/lerobot_replay.py
++++ b/src/lerobot/scripts/lerobot_replay.py
+@@ -67,6 +67,7 @@ from lerobot.robots import (  # noqa: F401
+     reachy2,
+     rebot_b601_follower,
+     so_follower,
++    ur5e,
+     unitree_g1,
+ )
+ from lerobot.utils.constants import ACTION
+diff --git a/src/lerobot/scripts/lerobot_teleoperate.py b/src/lerobot/scripts/lerobot_teleoperate.py
+index 5d80620..5c354ac 100644
+--- a/src/lerobot/scripts/lerobot_teleoperate.py
++++ b/src/lerobot/scripts/lerobot_teleoperate.py
+@@ -83,6 +83,7 @@ from lerobot.robots import (  # noqa: F401
+     reachy2,
+     rebot_b601_follower,
+     so_follower,
++    ur5e,
+     unitree_g1 as unitree_g1_robot,
+ )
+ from lerobot.teleoperators import (  # noqa: F401
